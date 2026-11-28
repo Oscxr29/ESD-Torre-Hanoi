@@ -2,6 +2,8 @@
 
 <div align="center">
 
+[![Jugar en línea](https://img.shields.io/badge/Jugar%20en%20l%C3%ADnea-Torre%20de%20Han%C3%B3i-2A9D8F?style=for-the-badge)](https://torrehanoi-ten.vercel.app/)
+
 [![Python](https://img.shields.io/badge/Python-3.8+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Web](https://img.shields.io/badge/Web-Flask%20%2B%20HTML5%20Canvas-0284C7?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![Pruebas](https://img.shields.io/badge/Pruebas-43%2F43%20Exitosas-10B981?style=for-the-badge)](#comprobación-del-sistema-pruebas)
