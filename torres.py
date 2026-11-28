@@ -13,6 +13,10 @@ def tope(pila):
     return pila[-1]
 
 def crear_torres(cantidad_discos):
+    if isinstance(cantidad_discos, bool) or not isinstance(cantidad_discos, int):
+        raise ValueError("La cantidad de discos debe ser un entero.")
+    if cantidad_discos < 3 or cantidad_discos > 8:
+        raise ValueError("La cantidad de discos debe estar entre 3 y 8.")
     # el disco mas grande entra primero, asi queda abajo
     torres = [[], [], []]
     for disco in range(cantidad_discos, 0, -1):

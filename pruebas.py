@@ -1,5 +1,6 @@
 # pruebas.py: casos validos e invalidos. Se ejecuta con: python pruebas.py
-from reglas import crear_juego, mover_disco, hay_victoria, minimo_teorico
+import sys
+from reglas import crear_juego, mover_disco, hay_victoria, minimo_teorico, validar_estado_juego
 from solucion import resolver
 
 total = 0
@@ -56,7 +57,7 @@ comprobar("victoria al terminar", hay_victoria(j), True)
 comprobar("se resolvio en el minimo", j["movimientos"], minimo_teorico(3))
 
 # 10. solucion automatica (recursion): gana y usa el minimo de movimientos
-for n in [3, 4, 5, 8]:
+for n in [3, 4, 5, 6, 7, 8]:
     j = crear_juego(n)
     pasos = []
     resolver(n, 0, 2, 1, pasos)
@@ -65,4 +66,26 @@ for n in [3, 4, 5, 8]:
     comprobar("resolver gana con " + str(n) + " discos", hay_victoria(j), True)
     comprobar("resolver usa el minimo con " + str(n) + " discos", j["movimientos"], minimo_teorico(n))
 
+for n in [0, 2, 9, -1, 3.5, True, "4"]:
+    try:
+        crear_juego(n)
+        valido = False
+    except (TypeError, ValueError):
+        valido = True
+    comprobar("cantidad invalida rechazada: " + repr(n), valido, True)
+    try:
+        minimo_teorico(n)
+        minimo_valido = False
+    except (TypeError, ValueError):
+        minimo_valido = True
+    comprobar("minimo rechaza cantidad invalida: " + repr(n), minimo_valido, True)
+
+j = crear_juego(3)
+comprobar("estado inicial valido", validar_estado_juego(j)[0], True)
+j_duplicado = {"discos": 3, "torres": [[3, 2, 2], [1], []], "movimientos": 0}
+comprobar("estado con disco duplicado rechazado", validar_estado_juego(j_duplicado)[0], False)
+j_contador = {"discos": 3, "torres": [[3, 2, 1], [], []], "movimientos": -1}
+comprobar("contador negativo rechazado", validar_estado_juego(j_contador)[0], False)
+
 print("\nTotal:", total, "| Fallos:", fallos)
+sys.exit(1 if fallos else 0)

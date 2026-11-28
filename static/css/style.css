@@ -239,6 +239,7 @@ html, body {
   height: 100%;
   display: block;
   cursor: grab;
+  touch-action: none;
 }
 
 #canvas-hanoi.arrastrando {
@@ -311,4 +312,35 @@ html, body {
   font-size: 0.85rem;
   font-style: italic;
   opacity: 0.8;
+}
+
+@media (max-width: 900px) {
+  #contenedor-principal {
+    padding: 6px 10px;
+  }
+
+  #titulo-juego {
+    font-size: 1.05rem;
+  }
+
+  .hud-barra {
+    gap: 8px;
+  }
+
+  #hud-mensaje {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  #lienzo-contenedor {
+    min-height: 280px;
+  }
+
+  .controles-izquierda {
+    flex-wrap: wrap;
+  }
+
+  .controles-derecha {
+    display: none;
+  }
 }

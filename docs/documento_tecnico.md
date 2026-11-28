@@ -25,10 +25,10 @@
      *Defensa individual:* Arquitectura de rutas HTTP con Flask, serialización JSON de estados, endpoints REST de validación de jugadas y desacoplamiento del backend con el navegador.
   3. **Henry Aldair Zelaya Cortez — U20251250**  
      *Rol:* Interfaz Gráfica y Experiencia Visual (`static/`, `templates/`, `temas.py`).  
-     *Defensa individual:* Renderizado vectorial en Canvas HTML5, mecánicas de arrastrar y soltar (*Drag & Drop*), física de salto parabólico, adaptabilidad responsiva y conmutación de temas Día/Noche.
+     *Defensa individual:* Renderizado vectorial en Canvas HTML5, mecánicas de arrastrar y soltar (*Drag & Drop*), trayectoria senoidal animada, adaptabilidad responsiva y conmutación de temas Día/Noche.
   4. **Isvi José Castillo Cruz — U20251323**  
      *Rol:* Aseguramiento de Calidad, Pruebas y Documentación (`pruebas.py`, `evidencias/`, `docs/`, `README.md`).  
-     *Defensa individual:* Batería de 22 pruebas unitarias automatizadas, cobertura de casos válidos/inválidos, evidencias y documentación técnica.
+     *Defensa individual:* Batería de comprobaciones unitarias automatizadas, cobertura de casos válidos/inválidos, evidencias y documentación técnica.
 
 ---
 
@@ -147,7 +147,7 @@ El software sigue una arquitectura desacoplada donde cada archivo posee una resp
 | `temas.py` | Diccionario `TEMAS` | Ninguno | `dict` | Paletas y componentes para Día y Noche. |
 | `templates/index.html` | Vista HTML5 | Plantilla Jinja2 | `HTML` | Estructura del tablero, HUD de movimientos y controles. |
 | `static/js/app.js` | Motor interactivo Canvas | Eventos DOM | `None` | Renderizado gráfico, Drag & Drop y animaciones. |
-| `pruebas.py` | `comprobar(...)` | `nombre, obtenido, esperado` | `None` | Ejecuta las 22 pruebas unitarias automatizadas. |
+| `pruebas.py` | `comprobar(...)` | `nombre, obtenido, esperado` | `None` | Ejecuta las comprobaciones unitarias automatizadas. |
 
 ---
 
@@ -205,6 +205,8 @@ T(n) &= 2 \cdot T(n - 1) + 1 \\
 Por consiguiente, la complejidad temporal estricta del algoritmo es:
 $$\mathcal{O}(2^n)$$
 
+La profundidad máxima de la pila de llamadas es $\mathcal{O}(n)$. Los movimientos generados se almacenan en una lista y requieren $\mathcal{O}(2^n)$ memoria; las operaciones básicas `push`, `pop` y `tope` sobre las listas tienen coste $\mathcal{O}(1)$ amortizado o constante.
+
 ### 7.2 Relación entre la Recursión y la Pila de Llamadas (*Call Stack*)
 Existe una íntima conexión conceptual entre las estructuras de datos del proyecto:
 * Cada torre del juego es una **Pila de Discos**.
@@ -217,11 +219,13 @@ Existe una íntima conexión conceptual entre las estructuras de datos del proye
 
 Para respaldar la entrega académica se recopilaron las evidencias fotográficas de cada aspecto del sistema en la carpeta `evidencias/`.
 
+Las imágenes numeradas 02 a 07 corresponden a evidencias de etapas anteriores y deben identificarse como registros históricos; en la versión web actual no existe un modo consola. Las capturas 08 a 12 muestran la interfaz web existente y deben complementarse con capturas auténticas antes y después del reinicio (`13_gui_antes_reinicio.png` y `14_gui_despues_reinicio.png`). La documentación actual registra cuatro integrantes; si la guía institucional indica cinco, el equipo debe confirmar por autorización antes de agregar un quinto integrante sin inventar datos.
+
 ### 8.1 Verificación Automatizada (Pruebas Unitarias)
-El script `pruebas.py` ejecuta 22 pruebas rigurosas sin frameworks externos:
+El script `pruebas.py` ejecuta 43 comprobaciones sin frameworks externos:
 
 ![01 Pruebas Unitarias](../evidencias/01_pruebas_unitarias.png)  
-*Figura 1: Ejecución completa de la batería de pruebas automatizadas reportando 22 casos evaluados y 0 fallos.*
+*Figura 1: Ejecución completa de la batería de pruebas automatizadas reportando 43 casos evaluados y 0 fallos.*
 
 ---
 
@@ -269,8 +273,8 @@ Para la evaluación oral ante el docente o la presentación en feria académica,
 | :---: | :--- | :---: |
 | **0:00 - 1:00** | Presentación institucional del proyecto y justificación matemática de por qué las torres son pilas LIFO. | Oscar Fabricio Guevara Aguilar |
 | **1:00 - 2:30** | Demostración práctica en vivo: un movimiento válido, un movimiento inválido con su motivo, arrastre libre con ratón y ejecución del botón recursivo. | Henry Aldair Zelaya Cortez (apoyo: Alex Gabriel Rivera Trujillo) |
-| **2:30 - 4:00** | Explicación técnica del código modular: `torres.py`, `reglas.py`, consola interactiva y arquitectura de eventos en Tkinter. | Todo el Equipo (1 min c/u sobre sus archivos) |
-| **4:00 - 5:00** | Ejecución en vivo de `pruebas.py` demostrando 22/22 OK, presentación de evidencias y conclusiones finales. | Isvi José Castillo Cruz |
+| **2:30 - 4:00** | Explicación técnica del código modular: `torres.py`, `reglas.py`, API Flask y arquitectura de eventos de Canvas. | Todo el Equipo (1 min c/u sobre sus archivos) |
+| **4:00 - 5:00** | Ejecución en vivo de `pruebas.py`, presentación de evidencias y conclusiones finales. | Isvi José Castillo Cruz |
 
 ### Banco de Preguntas Clave para la Defensa
 

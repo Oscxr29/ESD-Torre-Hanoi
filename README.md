@@ -4,11 +4,11 @@
 
 [![Python](https://img.shields.io/badge/Python-3.8+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Web](https://img.shields.io/badge/Web-Flask%20%2B%20HTML5%20Canvas-0284C7?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![Pruebas](https://img.shields.io/badge/Pruebas-22%2F22%20Exitosas-10B981?style=for-the-badge)](#comprobación-del-sistema-pruebas)
+[![Pruebas](https://img.shields.io/badge/Pruebas-43%2F43%20Exitosas-10B981?style=for-the-badge)](#comprobación-del-sistema-pruebas)
 [![Docs](https://img.shields.io/badge/Documento-T%C3%A9cnico%20UNIVO-EC4899?style=for-the-badge)](docs/documento_tecnico.md)
 
 **Implementación interactiva, visual y educativa del clásico rompecabezas matemático de la Torre de Hanói.**  
-Incluye **interfaz web interactiva en el navegador con arrastre de discos (Drag & Drop)**, animación de salto parabólico, dos temas navideños intercambiables (Día y Noche), resolvedor automático óptimo paso a paso (recursión) y suite de 22 pruebas unitarias.
+Incluye **interfaz web interactiva en el navegador con arrastre de discos (Drag & Drop)**, animación de trayectoria senoidal, dos temas navideños intercambiables (Día y Noche), resolvedor automático óptimo paso a paso (recursión) y 43 pruebas unitarias.
 
 > **Documentación Académica:** Puedes consultar el informe técnico formal y teórico del proyecto en **[docs/documento_tecnico.md](docs/documento_tecnico.md)**.
 
@@ -61,7 +61,7 @@ La interfaz gráfica cuenta con gráficos vectoriales dinámicos dibujados en li
 ## Características Principales
 
 - **Arrastrar y Soltar (Drag & Drop):** Toma cualquier disco superior con el ratón o en pantallas táctiles, arrástralo libremente y suéltalo sobre la torre de destino.
-- **Mover por Clics con Elevación:** Modo de juego alternativo seleccionando la torre origen (el disco se eleva 16px como indicador visual) y marcando la torre destino con trayectoria en arco parabólico.
+- **Mover por Clics con Elevación:** Modo de juego alternativo seleccionando la torre origen (el disco se eleva 16px como indicador visual) y marcando la torre destino con trayectoria senoidal animada.
 - **Doble Tema Festivo:** Conmuta al instante entre **Navidad (Noche)** y **Navidad (Día)** con un solo clic.
 - **Guirnalda de Luces Navideñas:** Luces de colores animadas que titilan a lo largo de la parte superior del tablero.
 - **Pantalla Completa:** Pulsa **F11** o el botón del HUD para alternar a pantalla completa sin perder proporciones; el canvas recalcula automáticamente coordenadas, postes y discos.
@@ -69,7 +69,7 @@ La interfaz gráfica cuenta con gráficos vectoriales dinámicos dibujados en li
 - **Dificultad Configurable:** Juega con **3 hasta 8 discos**, adaptando el reto desde 7 hasta 255 movimientos mínimos.
 - **Celebración de Victoria:** Coronación con la Gran Estrella Dorada en la cúspide de la Torre 3, halo pulsante y lluvia animada de confeti.
 - **Acceso Web Universal:** Se levanta con Flask en `http://localhost:5000` y abre automáticamente tu navegador web por defecto.
-- **Pruebas Automatizadas:** 22 verificaciones que garantizan la integridad de las reglas y la estructura de pilas LIFO.
+- **Pruebas Automatizadas:** 43 verificaciones que garantizan la integridad de las reglas y la estructura de pilas LIFO.
 
 ---
 
@@ -83,7 +83,10 @@ La interfaz gráfica cuenta con gráficos vectoriales dinámicos dibujados en li
 Abre tu terminal en la carpeta del proyecto y ejecuta:
 
 ```bash
-pip install flask
+git clone https://github.com/IsviCastillo/torrehanoi.git
+cd torrehanoi
+pip install -r requirements.txt
+python main.py
 ```
 
 ---
@@ -110,7 +113,7 @@ graph TD
     end
 
     subgraph Calidad
-        R --> Tests["pruebas.py<br/>(22 Pruebas Unitarias)"]
+        R --> Tests["pruebas.py<br/>(43 Pruebas Unitarias)"]
         S --> Tests
     end
 ```
@@ -133,10 +136,10 @@ ESD-Torre-Hanoi/
 │   │   └── index.html            # Plantilla HTML5 con estructura semántica y HUD
 │   └── static/
 │       ├── css/style.css         # Estilos visuales con variables CSS Día/Noche
-│       └── js/app.js             # Motor Canvas: Drag & Drop, salto parabólico y confeti
+│       └── js/app.js             # Motor Canvas: Drag & Drop, trayectoria animada y confeti
 │
 ├── Verificación y Pruebas
-│   └── pruebas.py                # 22 pruebas unitarias automatizadas (22/22 OK)
+│   └── pruebas.py                # 43 pruebas unitarias automatizadas (43/43 OK)
 │
 └── Documentación y Recursos
     ├── README.md                 # Manual del usuario y documentación general
@@ -171,7 +174,7 @@ Tu navegador predeterminado (Chrome, Edge, Firefox, etc.) se abrirá automática
 | Control / Acción | ¿Cómo se usa? | Descripción |
 |---|---|---|
 | **Arrastrar y Soltar** | Clic sostenido + mover | Haz clic sobre el disco superior de una torre, arrástralo libremente y suéltalo sobre la torre receptora. Si la jugada es ilegal, regresa suavemente a su lugar. |
-| **Mover por Clics** | Clic origen ➔ Clic destino | Haz clic sobre la torre origen (el disco se eleva 16px como indicador visual) y luego haz clic en la torre destino. Viajará en un arco parabólico. |
+| **Mover por Clics** | Clic origen ➔ Clic destino | Haz clic sobre la torre origen (el disco se eleva 16px como indicador visual) y luego haz clic en la torre destino. Viajará con una trayectoria senoidal. |
 | **Pantalla Completa** | Botón HUD o `F11` | Maximiza la experiencia en el monitor. Pulsa `Esc` o `F11` para salir. |
 | **Cambiar Tema Visual** | Botón de tema | Alterna al instante entre **Navidad (Noche)** y **Navidad (Día)**. |
 | **Selector de Discos** | Desplegable (3 a 8) | Elige entre **3 y 8 discos** para iniciar una nueva partida con esa dificultad. |
@@ -207,7 +210,7 @@ $$M(n) = 2 \cdot M(n - 1) + 1 \implies M(n) = 2^n - 1$$
 
 ## Comprobación del Sistema (Pruebas)
 
-El proyecto cuenta con **22 pruebas unitarias automáticas** en [pruebas.py](./pruebas.py) que verifican la integridad de las pilas LIFO, las reglas de validación y el resolvedor recursivo.
+El proyecto cuenta con **43 comprobaciones automáticas** en [pruebas.py](./pruebas.py) que verifican la integridad de las pilas LIFO, las reglas de validación y el resolvedor recursivo.
 
 Para ejecutar la verificación:
 
@@ -248,7 +251,7 @@ OK     resolver usa el minimo con 5 discos
 OK     resolver gana con 8 discos
 OK     resolver usa el minimo con 8 discos
 
-Total: 22 | Fallos: 0
+Total: 43 | Fallos: 0
 ```
 
 ---
@@ -263,7 +266,7 @@ Para una explicación exhaustiva sobre la teoría de ciencias de la computación
 1. **Oscar Fabricio Guevara Aguilar (U20250466):** Estructura de datos (Pilas LIFO: `push`, `pop`, `tope`), lógica central y recursividad algorítmica.
 2. **Alex Gabriel Rivera Trujillo (U20250475):** Controlador Web, API Flask y Flujo de Ejecución (`app.py`, `main.py`).
 3. **Henry Aldair Zelaya Cortez (U20251250):** Interfaz Gráfica y Frontend Visual (`static/`, `templates/`, `temas.py`).
-4. **Isvi José Castillo Cruz (U20251323):** Aseguramiento de Calidad, suite de 22 pruebas unitarias y documentación técnica.
+4. **Isvi José Castillo Cruz (U20251323):** Aseguramiento de Calidad, suite de 43 pruebas unitarias y documentación técnica.
 
 ---
 

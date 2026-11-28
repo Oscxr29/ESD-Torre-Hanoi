@@ -1,4 +1,4 @@
-// app.js: Motor interactivo en Canvas con animaciones originales de vista_grafica.py
+// app.js: Motor interactivo en Canvas con animaciones y temas navideños.
 
 // 1. ESTADO GLOBAL
 let estadoJuego = {
@@ -14,6 +14,10 @@ let resolviendo = false;
 let origenSeleccionado = null; // Torre seleccionada para modo clic
 let efectoMovimiento = null;   // { origen, destino, disco, progreso }
 let tiempoAnimacion = 0;       // Contador global para partículas, luces y confeti
+let movimientoEnCurso = false;
+let reiniciando = false;
+let gestoArrastre = null;
+let suprimirClic = false;
 
 // Variables de arrastre (Drag & Drop)
 let arrastre = {
@@ -90,6 +94,9 @@ const btnTema = document.getElementById("btn-tema");
 async function cargarEstado() {
   try {
     const res = await fetch("/api/estado");
+    if (!res.ok) {
+      throw new Error("No se pudo cargar el estado inicial.");
+    }
     const data = await res.json();
     estadoJuego = data;
     selectDiscos.value = data.discos;
@@ -99,27 +106,56 @@ async function cargarEstado() {
   }
 }
 
-async function reiniciarPartida(numDiscos) {
-  resolviendo = false;
-  origenSeleccionado = null;
-  efectoMovimiento = null;
-  const res = await fetch("/api/iniciar", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ discos: numDiscos })
-  });
-  const data = await res.json();
-  estadoJuego.discos = data.discos;
-  estadoJuego.torres = data.torres;
-  estadoJuego.movimientos = data.movimientos;
-  estadoJuego.minimo = data.minimo;
-  estadoJuego.victoria = false;
+async function reiniciarPartida(numDiscos, automatico = false) {
+  if (reiniciando || movimientoEnCurso) return;
+  reiniciando = true;
+  actualizarControles();
 
-  mostrarMensaje("Juego reiniciado. Arrastra los discos o haz clic para mover.", "normal");
-  actualizarHUD();
+  try {
+    if (!automatico) {
+      resolviendo = false;
+    }
+
+    origenSeleccionado = null;
+    efectoMovimiento = null;
+    limpiarArrastre();
+
+    const res = await fetch("/api/iniciar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ discos: numDiscos })
+    });
+
+    if (!res.ok) {
+      const error = await res.json().catch(() => null);
+      throw new Error(error?.motivo || "No se pudo reiniciar la partida.");
+    }
+
+    const data = await res.json();
+    estadoJuego.discos = data.discos;
+    estadoJuego.torres = data.torres;
+    estadoJuego.movimientos = data.movimientos;
+    estadoJuego.minimo = data.minimo;
+    estadoJuego.victoria = false;
+    selectDiscos.value = String(data.discos);
+
+    mostrarMensaje("Juego reiniciado. Arrastra los discos o haz clic para mover.", "normal");
+    actualizarHUD();
+    return true;
+  } catch (e) {
+    console.error("Error al reiniciar:", e);
+    mostrarMensaje(e.message || "Error de comunicación al reiniciar.", "error");
+    return false;
+  } finally {
+    reiniciando = false;
+    actualizarControles();
+  }
 }
 
 async function ejecutarMovimiento(origen, destino, animarParabola = true) {
+  if (movimientoEnCurso || reiniciando) return false;
+  movimientoEnCurso = true;
+  actualizarControles();
   try {
     // Si la torre origen tiene disco, preparamos la animación parabólica original
     const pilaOrigen = estadoJuego.torres[origen];
@@ -138,11 +174,15 @@ async function ejecutarMovimiento(origen, destino, animarParabola = true) {
         }
       })
     });
+    if (!res.ok) {
+      const error = await res.json().catch(() => null);
+      throw new Error(error?.motivo || "No se pudo comunicar el movimiento con el servidor.");
+    }
     const data = await res.json();
 
     if (data.valido) {
       if (animarParabola && discoAMover !== null) {
-        // Dispara la animación idéntica a vista_grafica.py (curva Math.sin)
+        // Dispara la animación mediante una trayectoria senoidal.
         efectoMovimiento = {
           origen,
           destino,
@@ -168,37 +208,58 @@ async function ejecutarMovimiento(origen, destino, animarParabola = true) {
     }
   } catch (e) {
     console.error("Error en movimiento:", e);
+    mostrarMensaje(e.message || "Error de comunicación al ejecutar el movimiento.", "error");
     return false;
+  } finally {
+    movimientoEnCurso = false;
+    actualizarControles();
   }
 }
 
 async function resolverAutomatico() {
-  if (resolviendo) return;
+  if (resolviendo || movimientoEnCurso || reiniciando) return;
   resolviendo = true;
-  btnResolver.disabled = true;
+  actualizarControles();
 
-  if (estadoJuego.movimientos > 0) {
-    await reiniciarPartida(estadoJuego.discos);
+  try {
+    if (estadoJuego.movimientos > 0) {
+      const reinicioCorrecto = await reiniciarPartida(estadoJuego.discos, true);
+      if (!reinicioCorrecto) {
+        return;
+      }
+    }
+
+    mostrarMensaje("Resolviendo automáticamente mediante recursión...", "normal");
+
+    const res = await fetch("/api/resolver", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ discos: estadoJuego.discos })
+    });
+    if (!res.ok) {
+      const error = await res.json().catch(() => null);
+      throw new Error(error?.motivo || "No se pudo obtener la solución automática.");
+    }
+    const data = await res.json();
+
+    for (const paso of data.pasos) {
+      if (!resolviendo) break;
+      const movimientoValido = await ejecutarMovimiento(paso[0], paso[1], true);
+      if (!movimientoValido) {
+        mostrarMensaje("La resolución se detuvo porque un movimiento no pudo completarse.", "error");
+        break;
+      }
+      await new Promise(r => setTimeout(r, 460));
+    }
+  } catch (e) {
+    console.error("Error al resolver:", e);
+    mostrarMensaje(e.message || "Error de comunicación durante la resolución.", "error");
+  } finally {
+    resolviendo = false;
+    origenSeleccionado = null;
+    actualizarHUD();
+    actualizarControles();
   }
-
-  mostrarMensaje("Resolviendo automáticamente mediante recursión...", "normal");
-
-  const res = await fetch("/api/resolver", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ discos: estadoJuego.discos })
-  });
-  const data = await res.json();
-
-  for (const paso of data.pasos) {
-    if (!resolviendo) break;
-    await ejecutarMovimiento(paso[0], paso[1], true);
-    // Esperamos a que la animación de la parábola complete su salto
-    await new Promise(r => setTimeout(r, 460));
-  }
-
-  resolviendo = false;
-  btnResolver.disabled = false;
 }
 
 // 3. ACTUALIZACIÓN DEL HUD Y MENSAJES
@@ -217,6 +278,23 @@ function actualizarHUD() {
     badgeEstado.textContent = "ESTADO: JUGANDO";
     badgeEstado.className = "badge badge-estado jugando";
   }
+}
+
+function actualizarControles() {
+  const bloqueado = resolviendo || movimientoEnCurso || reiniciando;
+  btnResolver.disabled = bloqueado;
+  btnReiniciar.disabled = bloqueado;
+  selectDiscos.disabled = bloqueado;
+}
+
+function limpiarArrastre() {
+  arrastre.activo = false;
+  arrastre.disco = null;
+  arrastre.torreOrigen = null;
+  arrastre.x = 0;
+  arrastre.y = 0;
+  gestoArrastre = null;
+  canvas.classList.remove("arrastrando");
 }
 
 function mostrarMensaje(texto, tipo) {
@@ -301,7 +379,7 @@ function dibujar() {
     ctx.globalAlpha = 1.0;
   }
 
-  // C. Guirnalda de luces navideñas colgantes idéntica a vista_grafica.py
+  // C. Guirnalda de luces navideñas colgantes.
   dibujarGuirnaldaLuces(w);
 
   // D. Base de Nieve Ondulada
@@ -390,7 +468,7 @@ function dibujar() {
     const xOrigen = postesX[origen];
     const xDestino = postesX[destino];
     const xMov = xOrigen + (xDestino - xOrigen) * progreso;
-    const alturaSalto = Math.sin(progreso * Math.PI) * 90; // Curva idéntica a vista_grafica.py
+    const alturaSalto = Math.sin(progreso * Math.PI) * 90;
     const yMov = yBase - 40 - alturaSalto;
 
     const anchoMov = anchoMin + (disco - 1) * pasoAncho;
@@ -678,7 +756,7 @@ function obtenerTorreCercana(px) {
 }
 
 canvas.addEventListener("pointerdown", (e) => {
-  if (resolviendo || estadoJuego.victoria) return;
+  if (resolviendo || movimientoEnCurso || reiniciando || estadoJuego.victoria) return;
 
   const rect = canvas.getBoundingClientRect();
   const px = e.clientX - rect.left;
@@ -694,6 +772,7 @@ canvas.addEventListener("pointerdown", (e) => {
     arrastre.torreOrigen = torreIdx;
     arrastre.x = px;
     arrastre.y = py;
+    gestoArrastre = { inicioX: px, inicioY: py, torreOrigen: torreIdx };
     canvas.classList.add("arrastrando");
   }
 });
@@ -705,27 +784,35 @@ window.addEventListener("pointermove", (e) => {
   arrastre.y = e.clientY - rect.top;
 });
 
+window.addEventListener("pointercancel", () => {
+  limpiarArrastre();
+});
+
 window.addEventListener("pointerup", async (e) => {
   if (!arrastre.activo) return;
   const rect = canvas.getBoundingClientRect();
   const px = e.clientX - rect.left;
+  const py = e.clientY - rect.top;
   const torreDestino = obtenerTorreCercana(px);
+  const inicio = gestoArrastre;
+  const fueArrastre = inicio && Math.hypot(px - inicio.inicioX, py - inicio.inicioY) >= 8;
 
   canvas.classList.remove("arrastrando");
   const origen = arrastre.torreOrigen;
-  arrastre.activo = false;
-  arrastre.disco = null;
-  arrastre.torreOrigen = null;
+  limpiarArrastre();
 
-  if (torreDestino !== -1 && torreDestino !== origen) {
-    // Al soltar en destino válido, no necesita parábola porque ya fue arrastrado
-    await ejecutarMovimiento(origen, torreDestino, false);
+  if (fueArrastre) {
+    suprimirClic = true;
+    setTimeout(() => { suprimirClic = false; }, 100);
+    if (torreDestino !== -1 && torreDestino !== origen) {
+      await ejecutarMovimiento(origen, torreDestino, false);
+    }
   }
 });
 
 // Clics directos: clic origen (se eleva el disco) -> clic destino (salta en parábola)
 canvas.addEventListener("click", async (e) => {
-  if (resolviendo || arrastre.activo || estadoJuego.victoria) return;
+  if (suprimirClic || resolviendo || movimientoEnCurso || reiniciando || arrastre.activo || estadoJuego.victoria) return;
 
   const rect = canvas.getBoundingClientRect();
   const px = e.clientX - rect.left;
@@ -748,7 +835,9 @@ canvas.addEventListener("click", async (e) => {
 
 // 7. LISTENERS DE CONTROLES
 selectDiscos.addEventListener("change", (e) => {
-  reiniciarPartida(parseInt(e.target.value));
+  if (!reiniciando && !movimientoEnCurso && !resolviendo) {
+    reiniciarPartida(parseInt(e.target.value));
+  }
 });
 
 btnReiniciar.addEventListener("click", () => {
