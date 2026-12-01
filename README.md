@@ -99,25 +99,30 @@ El proyecto está diseñado bajo el patrón **MVC (Modelo - Vista - Controlador)
 
 ```mermaid
 graph TD
-    subgraph Modelo (Estructura de Datos y Lógica)
+    subgraph Modelo["Modelo (Estructura de Datos y Lógica)"]
         T["torres.py<br/>(Pilas LIFO: push, pop, tope)"] --> R["reglas.py<br/>(Validaciones y Reglas de Hanói)"]
         S["solucion.py<br/>(Algoritmo Recursivo Óptimo)"]
     end
 
-    subgraph Controlador (Flask API)
-        R --> C["app.py / main.py<br/>(Rutas REST y Gestión de Partida)"]
-        S --> C
+    subgraph Controlador["Controlador (Flask API)"]
+        C["app.py<br/>(Rutas REST y Gestión de Partida)"]
+        M["main.py<br/>(Inicio de la aplicación)"] --> C
     end
 
-    subgraph Vista (Interfaz Web)
-        C --> VW["templates/index.html<br/>+ static/css/style.css<br/>+ static/js/app.js<br/>(HTML5 Canvas, Drag & Drop, Temas)"]
-        TM["temas.py<br/>(Paleta Día / Noche)"] --> VW
+    subgraph Vista["Vista (Interfaz Web)"]
+        VW["templates/index.html<br/>static/css/style.css<br/>static/js/app.js<br/>(HTML5 Canvas, Drag & Drop, Temas)"]
     end
 
-    subgraph Calidad
-        R --> Tests["pruebas.py<br/>(43 Pruebas Unitarias)"]
-        S --> Tests
+    subgraph Calidad["Calidad del Software"]
+        Tests["pruebas.py<br/>(43 Comprobaciones Automatizadas)"]
     end
+
+    VW <-->|JSON| C
+    C --> R
+    C --> S
+    TM["temas.py<br/>(Paletas Día y Noche)"] --> C
+    Tests --> R
+    Tests --> S
 ```
 
 ### Estructura de Archivos
